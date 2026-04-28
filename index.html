@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen — Modelación en Investigación de Operaciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1f2435;
+    --border: #2c3352;
+    --accent: #e8a020;
+    --accent2: #f0c060;
+    --text: #dde2f0;
+    --text-muted: #8891aa;
+    --correct: #2e7d52;
+    --correct-light: #3ca06a;
+    --wrong: #8b2020;
+    --wrong-light: #c0392b;
+    --open: #1a4a7a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+    padding: 32px 48px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .institution {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 26px;
+    color: var(--accent2);
+    line-height: 1.2;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 32px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+
+  .meta-row span { display: flex; align-items: center; gap: 6px; }
+  .meta-row .dot { width: 4px; height: 4px; background: var(--accent); border-radius: 50%; }
+
+  /* ─── SCORE BAR ─── */
+  #score-bar {
+    display: none;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 48px;
+    font-size: 14px;
+    color: var(--text-muted);
+    display: none;
+    align-items: center;
+    gap: 20px;
+  }
+
+  #score-bar .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--accent2);
+  }
+
+  /* ─── MAIN ─── */
+  main {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 32px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ─── QUESTION CARD ─── */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .q-card.answered-correct { border-color: var(--correct-light); }
+  .q-card.answered-wrong   { border-color: var(--wrong-light); }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 22px 26px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .q-num {
+    min-width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .q-type-badge {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    margin-bottom: 4px;
+    display: inline-block;
+  }
+
+  .q-type-badge.open  { color: #60a0d0; border-color: #2a4a70; }
+  .q-type-badge.graph { color: #70d0a0; border-color: #1e5040; }
+  .svg-wrap { padding: 4px 26px 10px; display:flex; justify-content:center; }
+  .svg-wrap svg { width:100%; max-width:380px; border-radius:8px; }
+
+  .q-text {
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  /* ─── OPTIONS ─── */
+  .options {
+    padding: 16px 26px 20px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+
+  .opt:hover:not(.disabled) {
+    border-color: var(--accent);
+    background: #222840;
+  }
+
+  .opt.selected { border-color: var(--accent); background: #222840; }
+
+  .opt.correct-ans {
+    border-color: var(--correct-light);
+    background: #1a3a2a;
+    color: #7adaaa;
+  }
+
+  .opt.wrong-ans {
+    border-color: var(--wrong-light);
+    background: #2d1414;
+    color: #e07070;
+  }
+
+  .opt.disabled { cursor: default; }
+
+  .opt-letter {
+    min-width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .opt.correct-ans .opt-letter { background: var(--correct); color: #fff; }
+  .opt.wrong-ans   .opt-letter { background: var(--wrong);   color: #fff; }
+
+  .feedback {
+    display: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin: 0 26px 16px;
+  }
+
+  .feedback.correct { background: #122a1e; color: #7adaaa; border: 1px solid var(--correct); display: block; }
+  .feedback.wrong   { background: #2d1414; color: #e07070; border: 1px solid var(--wrong); display: block; }
+
+  /* ─── OPEN QUESTIONS ─── */
+  .open-area {
+    padding: 16px 26px 20px;
+  }
+
+  .open-area textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Source Serif 4', serif;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 14px 16px;
+    resize: vertical;
+    min-height: 110px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .open-area textarea:focus { border-color: var(--accent); }
+
+  .open-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* ─── PROGRESS ─── */
+  .progress-section {
+    position: sticky;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 16px 48px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    z-index: 10;
+  }
+
+  .progress-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  #progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.4s ease;
+    border-radius: 3px;
+  }
+
+  .progress-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  #submit-btn {
+    background: var(--accent);
+    color: #0f1117;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 28px;
+    font-family: 'Source Serif 4', serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  #submit-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+  #submit-btn:disabled { background: var(--border); color: var(--text-muted); cursor: default; transform: none; }
+
+  /* ─── RESULTS ─── */
+  #results-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  #results-panel h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+
+  #results-panel .result-score {
+    font-size: 52px;
+    font-family: 'Playfair Display', serif;
+    color: var(--accent);
+    line-height: 1;
+    margin: 12px 0;
+  }
+
+  #results-panel p { color: var(--text-muted); font-size: 15px; }
+
+  /* ─── ANSWER KEY ─── */
+  #answer-key {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-top: 10px;
+  }
+
+  #answer-key h3 {
+    font-family: 'Playfair Display', serif;
+    color: var(--accent2);
+    margin-bottom: 20px;
+    font-size: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+
+  .key-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .key-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .key-item .key-q {
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 2px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .key-item .key-a { color: var(--text); }
+  .key-item.open-key .key-a { color: var(--text-muted); font-style: italic; }
+
+  #show-key-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-family: 'Source Serif 4', serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+    margin-top: 16px;
+  }
+
+  #show-key-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  @media (max-width: 600px) {
+    header { padding: 20px 20px 16px; }
+    main   { padding: 0 16px 100px; }
+    .progress-section { padding: 12px 20px; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="institution">Investigación de Operaciones · Examen Parcial</span>
+  <h1>Modelación en la Toma de Decisiones</h1>
+  <div class="meta-row">
+    <span><span class="dot"></span>20 reactivos</span>
+    <span><span class="dot"></span>17 opción múltiple · 3 desarrollo</span>
+    <span><span class="dot"></span>Nombre: ______________________________</span>
+  </div>
+</header>
+
+<main id="main-content">
+
+<!-- ══════ Q1 – PROBLEMA ABIERTO (Optimización con método gráfico) ══════ -->
+<div class="q-card" id="card-1">
+  <div class="q-header">
+    <div class="q-num">1</div>
+    <div>
+      <span class="q-type-badge open">Desarrollo</span>
+      <p class="q-text">
+        Una fábrica produce dos artículos: libreros y escritorios. Las ventas de libreros deben representar como mínimo el 80 % del total de unidades vendidas entre ambos productos. No es posible comercializar más de 100 libreros diarios. Ambos artículos consumen madera, cuyo suministro máximo por día es de 240 kg. Cada librero requiere 2 kg de madera y cada escritorio requiere 4 kg. La ganancia unitaria es de $20 por librero y $50 por escritorio. <strong>Plantea el modelo matemático y determina la combinación óptima de producción mediante el método gráfico.</strong>
+      </p>
+    </div>
+  </div>
+  <div class="open-area">
+    <textarea placeholder="Escribe aquí tu planteamiento, modelo y solución gráfica…"></textarea>
+    <p class="open-note">Reactivo de desarrollo — no se califica automáticamente.</p>
+  </div>
+</div>
+
+<!-- ══════ Q2 – SIMPLEX ══════ -->
+<div class="q-card" id="card-2">
+  <div class="q-header">
+    <div class="q-num">2</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">¿Cuál es el método de solución de programación lineal que se emplea en problemas complejos cuando no existe restricción en el número de variables de decisión?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="B">
+    <div class="opt" onclick="choose(this,2)"><span class="opt-letter">A</span>Método gráfico</div>
+    <div class="opt" onclick="choose(this,2)"><span class="opt-letter">B</span>Método Simplex</div>
+    <div class="opt" onclick="choose(this,2)"><span class="opt-letter">C</span>Árbol de decisión</div>
+    <div class="opt" onclick="choose(this,2)"><span class="opt-letter">D</span>Método algebraico</div>
+  </div>
+  <div class="feedback" id="fb-2"></div>
+</div>
+
+<!-- ══════ Q3 – TIEMPO MEDIO DEL PRIMER PASO ══════ -->
+<div class="q-card" id="card-3">
+  <div class="q-header">
+    <div class="q-num">3</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">En el análisis de cadenas de Markov, ¿cómo se denomina el valor esperado de transiciones necesarias para alcanzar, por primera vez, el estado <em>j</em> partiendo desde el estado <em>i</em>?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="C">
+    <div class="opt" onclick="choose(this,3)"><span class="opt-letter">A</span>Estado absorbente</div>
+    <div class="opt" onclick="choose(this,3)"><span class="opt-letter">B</span>Proceso estocástico</div>
+    <div class="opt" onclick="choose(this,3)"><span class="opt-letter">C</span>Tiempo medio del primer paso</div>
+    <div class="opt" onclick="choose(this,3)"><span class="opt-letter">D</span>Nacimiento puro</div>
+  </div>
+  <div class="feedback" id="fb-3"></div>
+</div>
+
+<!-- ══════ Q4 – UN SOLO SERVIDOR ══════ -->
+<div class="q-card" id="card-4">
+  <div class="q-header">
+    <div class="q-num">4</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">En los modelos de líneas de espera, ¿a qué configuración de sistema corresponde un modelo donde el número de servidores es igual a 1 (c = 1)?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="A">
+    <div class="opt" onclick="choose(this,4)"><span class="opt-letter">A</span>Un solo servidor</div>
+    <div class="opt" onclick="choose(this,4)"><span class="opt-letter">B</span>Múltiples servidores en paralelo</div>
+    <div class="opt" onclick="choose(this,4)"><span class="opt-letter">C</span>Modelo de llegadas puras</div>
+    <div class="opt" onclick="choose(this,4)"><span class="opt-letter">D</span>Cola con disciplina de prioridad</div>
+  </div>
+  <div class="feedback" id="fb-4"></div>
+</div>
+
+<!-- ══════ Q5 – FINALIDAD COLAS ══════ -->
+<div class="q-card" id="card-5">
+  <div class="q-header">
+    <div class="q-num">5</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">¿Cuál es el propósito principal que persigue el análisis de un sistema de colas dentro de la investigación de operaciones?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="D">
+    <div class="opt" onclick="choose(this,5)"><span class="opt-letter">A</span>Eliminar completamente el tiempo de espera de los clientes</div>
+    <div class="opt" onclick="choose(this,5)"><span class="opt-letter">B</span>Incrementar al máximo el número de clientes atendidos</div>
+    <div class="opt" onclick="choose(this,5)"><span class="opt-letter">C</span>Asignar el mayor número posible de servidores disponibles</div>
+    <div class="opt" onclick="choose(this,5)"><span class="opt-letter">D</span>Encontrar el equilibrio entre el costo de brindar el servicio y el costo de esperar a recibirlo</div>
+  </div>
+  <div class="feedback" id="fb-5"></div>
+</div>
+
+<!-- ══════ Q6 – MODELO UN SOLO PERIODO ══════ -->
+<div class="q-card" id="card-6">
+  <div class="q-header">
+    <div class="q-num">6</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">¿Qué modelo de inventario se aplica cuando los bienes administrados son perecederos, caducan o tienen una vida útil limitada a un lapso de tiempo definido?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="B">
+    <div class="opt" onclick="choose(this,6)"><span class="opt-letter">A</span>EOQ determinístico</div>
+    <div class="opt" onclick="choose(this,6)"><span class="opt-letter">B</span>Modelo de un solo periodo</div>
+    <div class="opt" onclick="choose(this,6)"><span class="opt-letter">C</span>Modelo de varios periodos</div>
+    <div class="opt" onclick="choose(this,6)"><span class="opt-letter">D</span>EOQ probabilístico</div>
+  </div>
+  <div class="feedback" id="fb-6"></div>
+</div>
+
+<!-- ══════ Q7 – VECTOR DE ESTADO (ABIERTO) ══════ -->
+<div class="q-card" id="card-7">
+  <div class="q-header">
+    <div class="q-num">7</div>
+    <div>
+      <span class="q-type-badge open">Desarrollo</span>
+      <p class="q-text">
+        Se registró el comportamiento climático durante varios días (soleado/nublado) en las matrices <strong>T</strong> (matriz de transición) y <strong>x</strong> (vector de probabilidades iniciales). <strong>Calcula el vector de estado resultante del producto T × x</strong> e interpreta qué representa cada componente del vector obtenido.
+      </p>
+    </div>
+  </div>
+  <div class="open-area">
+    <textarea placeholder="Escribe aquí el procedimiento de multiplicación matricial y la interpretación del resultado…"></textarea>
+    <p class="open-note">Reactivo de desarrollo — no se califica automáticamente.</p>
+  </div>
+</div>
+
+<!-- ══════ Q8 – TRAYECTORIA SIMPLEX (ABIERTO) ══════ -->
+<div class="q-card" id="card-8">
+  <div class="q-header">
+    <div class="q-num">8</div>
+    <div>
+      <span class="q-type-badge open">Desarrollo</span>
+      <p class="q-text">
+        Considera la región factible de un problema de programación lineal representada en una gráfica con puntos de esquina A, B, C, D, E. El algoritmo Simplex parte desde el punto A; la solución óptima se localiza en D. La función objetivo está definida de tal manera que en A la variable x₁ es la primera en ingresar a la base. <strong>Identifica y describe la secuencia de puntos de esquina que describe la trayectoria del método Simplex desde A hasta D.</strong>
+      </p>
+    </div>
+  </div>
+  <div class="open-area">
+    <textarea placeholder="Describe la trayectoria e indica qué variable entra y qué variable sale de la base en cada iteración…"></textarea>
+    <p class="open-note">Reactivo de desarrollo — no se califica automáticamente.</p>
+  </div>
+</div>
+
+<!-- ══════ Q9 – VARIABLES CARPINTERO ══════ -->
+<div class="q-card" id="card-9">
+  <div class="q-header">
+    <div class="q-num">9</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">Un artesano quiere determinar cuántas sillas y mesas fabricar mañana para maximizar su utilidad. Dispone de 38 m² de madera y 7.5 horas-hombre. Cada silla requiere 4 m² y 1 h-h; cada mesa requiere 9.5 m² y 1 h-h. La utilidad por silla es $4.00 y por mesa $8.50. ¿Cuáles son las <strong>variables de decisión</strong> del modelo?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="A">
+    <div class="opt" onclick="choose(this,9)"><span class="opt-letter">A</span>x₁ = Número de sillas, x₂ = Número de mesas</div>
+    <div class="opt" onclick="choose(this,9)"><span class="opt-letter">B</span>x₁ = Madera disponible (m²), x₂ = Horas-hombre disponibles</div>
+    <div class="opt" onclick="choose(this,9)"><span class="opt-letter">C</span>x₁ = Número de sillas, x₂ = Número de mesas, x₃ = Horas-hombre</div>
+    <div class="opt" onclick="choose(this,9)"><span class="opt-letter">D</span>x₁ = $4.00 (utilidad/silla), x₂ = $8.50 (utilidad/mesa)</div>
+  </div>
+  <div class="feedback" id="fb-9"></div>
+</div>
+
+<!-- ══════ Q10 – SUPERÁVIT ══════ -->
+<div class="q-card" id="card-10">
+  <div class="q-header">
+    <div class="q-num">10</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">Cuando una restricción de tipo ≥ establece un mínimo obligatorio, ¿cómo se denomina la cantidad en que el lado izquierdo de la restricción supera ese límite inferior?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="C">
+    <div class="opt" onclick="choose(this,10)"><span class="opt-letter">A</span>Variable de holgura</div>
+    <div class="opt" onclick="choose(this,10)"><span class="opt-letter">B</span>Solución no acotada</div>
+    <div class="opt" onclick="choose(this,10)"><span class="opt-letter">C</span>Superávit</div>
+    <div class="opt" onclick="choose(this,10)"><span class="opt-letter">D</span>Variable artificial</div>
+  </div>
+  <div class="feedback" id="fb-10"></div>
+</div>
+
+<!-- ══════ Q11 – ÓPTIMOS ALTERNATIVOS ══════ -->
+<div class="q-card" id="card-11">
+  <div class="q-header">
+    <div class="q-num">11</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">¿Qué situación se presenta en un modelo de programación lineal cuando la recta de la función objetivo resulta paralela a una restricción activa en la solución óptima?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="B">
+    <div class="opt" onclick="choose(this,11)"><span class="opt-letter">A</span>Degeneración</div>
+    <div class="opt" onclick="choose(this,11)"><span class="opt-letter">B</span>Óptimos alternativos</div>
+    <div class="opt" onclick="choose(this,11)"><span class="opt-letter">C</span>Infactibilidad (sin solución)</div>
+    <div class="opt" onclick="choose(this,11)"><span class="opt-letter">D</span>Solución no acotada</div>
+  </div>
+  <div class="feedback" id="fb-11"></div>
+</div>
+
+<!-- ══════ Q12 – SUPUESTOS TRANSPORTE ══════ -->
+<div class="q-card" id="card-12">
+  <div class="q-header">
+    <div class="q-num">12</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">Según Hillier y Lieberman, ¿en qué par de supuestos se fundamentan los modelos de transporte?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="A">
+    <div class="opt" onclick="choose(this,12)"><span class="opt-letter">A</span>Requerimientos y costos</div>
+    <div class="opt" onclick="choose(this,12)"><span class="opt-letter">B</span>Necesidades y gastos</div>
+    <div class="opt" onclick="choose(this,12)"><span class="opt-letter">C</span>Requerimientos y demanda</div>
+    <div class="opt" onclick="choose(this,12)"><span class="opt-letter">D</span>Necesidades y obligaciones</div>
+  </div>
+  <div class="feedback" id="fb-12"></div>
+</div>
+
+<!-- ══════ Q13 – MODELO ASIGNACIÓN ══════ -->
+<div class="q-card" id="card-13">
+  <div class="q-header">
+    <div class="q-num">13</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">En este tipo de modelo, los elementos asignados pueden ser empleados, máquinas, vehículos o periodos, y a cada uno se le adjudica una tarea específica; el objetivo es que el conjunto de asignaciones minimice el costo total. ¿Cómo se denomina?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="D">
+    <div class="opt" onclick="choose(this,13)"><span class="opt-letter">A</span>Modelo algebraico</div>
+    <div class="opt" onclick="choose(this,13)"><span class="opt-letter">B</span>Modelo Simplex</div>
+    <div class="opt" onclick="choose(this,13)"><span class="opt-letter">C</span>Modelo aritmético</div>
+    <div class="opt" onclick="choose(this,13)"><span class="opt-letter">D</span>Modelo de asignación</div>
+  </div>
+  <div class="feedback" id="fb-13"></div>
+</div>
+
+<!-- ══════ Q14 – VARIABLES NO NEGATIVAS ══════ -->
+<div class="q-card" id="card-14">
+  <div class="q-header">
+    <div class="q-num">14</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">¿Cuál de los siguientes enunciados describe uno de los requerimientos que deben cumplir las restricciones de un modelo de programación lineal para poder aplicar el método Simplex?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="C">
+    <div class="opt" onclick="choose(this,14)"><span class="opt-letter">A</span>El espacio de soluciones factibles debe contener únicamente un punto óptimo</div>
+    <div class="opt" onclick="choose(this,14)"><span class="opt-letter">B</span>Se utiliza la función objetivo para identificar directamente el punto de esquina óptimo</div>
+    <div class="opt" onclick="choose(this,14)"><span class="opt-letter">C</span>Todas las variables de decisión deben ser no negativas</div>
+    <div class="opt" onclick="choose(this,14)"><span class="opt-letter">D</span>El espacio de soluciones factibles contiene un número infinito de puntos</div>
+  </div>
+  <div class="feedback" id="fb-14"></div>
+</div>
+
+<!-- ══════ Q15 – OBJETIVOS ══════ -->
+<div class="q-card" id="card-15">
+  <div class="q-header">
+    <div class="q-num">15</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">En un modelo de programación lineal, ¿cómo se denomina el componente que representa los resultados que se desean alcanzar —ya sea maximizar o minimizar una función meta—?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="B">
+    <div class="opt" onclick="choose(this,15)"><span class="opt-letter">A</span>Restricciones</div>
+    <div class="opt" onclick="choose(this,15)"><span class="opt-letter">B</span>Objetivos</div>
+    <div class="opt" onclick="choose(this,15)"><span class="opt-letter">C</span>Variables de decisión</div>
+    <div class="opt" onclick="choose(this,15)"><span class="opt-letter">D</span>Algoritmo</div>
+  </div>
+  <div class="feedback" id="fb-15"></div>
+</div>
+
+<!-- ══════ Q16 – SUPUESTO DEMANDA FIJA ══════ -->
+<div class="q-card" id="card-16">
+  <div class="q-header">
+    <div class="q-num">16</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">¿Cuál de las siguientes afirmaciones representa el supuesto de <em>requerimientos</em> en el modelo de transporte?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="D">
+    <div class="opt" onclick="choose(this,16)"><span class="opt-letter">A</span>El costo total es igual al costo unitario multiplicado por las unidades distribuidas</div>
+    <div class="opt" onclick="choose(this,16)"><span class="opt-letter">B</span>Cada origen tiene una capacidad de suministro variable, no fija</div>
+    <div class="opt" onclick="choose(this,16)"><span class="opt-letter">C</span>El costo de distribución es proporcional al número total de unidades enviadas</div>
+    <div class="opt" onclick="choose(this,16)"><span class="opt-letter">D</span>Cada destino tiene una demanda fija que debe ser satisfecha en su totalidad</div>
+  </div>
+  <div class="feedback" id="fb-16"></div>
+</div>
+
+<!-- ══════ Q17 – HOLGURA Y SUPERÁVIT ══════ -->
+<div class="q-card" id="card-17">
+  <div class="q-header">
+    <div class="q-num">17</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">¿Qué tipos de variables se incorporan al modelo cuando se desea convertir desigualdades (≤ o ≥) en igualdades para trabajar en forma estándar?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="C">
+    <div class="opt" onclick="choose(this,17)"><span class="opt-letter">A</span>Variables dependientes e independientes</div>
+    <div class="opt" onclick="choose(this,17)"><span class="opt-letter">B</span>Variables de minimización y maximización</div>
+    <div class="opt" onclick="choose(this,17)"><span class="opt-letter">C</span>Variables de holgura y de superávit</div>
+    <div class="opt" onclick="choose(this,17)"><span class="opt-letter">D</span>Variables relacionadas y no relacionadas</div>
+  </div>
+  <div class="feedback" id="fb-17"></div>
+</div>
+
+<!-- ══════ Q18 – CONDICIÓN OPTIMALIDAD SIMPLEX ══════ -->
+<div class="q-card" id="card-18">
+  <div class="q-header">
+    <div class="q-num">18</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">En el método Simplex para maximización, la variable no básica con el coeficiente más negativo en el renglón <em>z</em> es seleccionada como variable de entrada; los empates se rompen arbitrariamente; y el proceso termina cuando todos los coeficientes del renglón <em>z</em> son no negativos. ¿Cómo se denomina la condición que rige esta regla de parada?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="B">
+    <div class="opt" onclick="choose(this,18)"><span class="opt-letter">A</span>Condición de factibilidad</div>
+    <div class="opt" onclick="choose(this,18)"><span class="opt-letter">B</span>Condición de optimalidad</div>
+    <div class="opt" onclick="choose(this,18)"><span class="opt-letter">C</span>Condición de disponibilidad</div>
+    <div class="opt" onclick="choose(this,18)"><span class="opt-letter">D</span>Condición de seguridad</div>
+  </div>
+  <div class="feedback" id="fb-18"></div>
+</div>
+
+<!-- ══════ Q19 – ANÁLISIS DE SENSIBILIDAD ══════ -->
+<div class="q-card" id="card-19">
+  <div class="q-header">
+    <div class="q-num">19</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">¿Cuál es el método que evalúa de qué manera la solución óptima se modifica ante cambios en la disponibilidad de recursos (lado derecho de las restricciones)?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="D">
+    <div class="opt" onclick="choose(this,19)"><span class="opt-letter">A</span>Método gráfico</div>
+    <div class="opt" onclick="choose(this,19)"><span class="opt-letter">B</span>Método Simplex</div>
+    <div class="opt" onclick="choose(this,19)"><span class="opt-letter">C</span>Método algebraico</div>
+    <div class="opt" onclick="choose(this,19)"><span class="opt-letter">D</span>Método del análisis de sensibilidad gráfica</div>
+  </div>
+  <div class="feedback" id="fb-19"></div>
+</div>
+
+<!-- ══════ Q20 – CLASIFICACIÓN ESTADOS MARKOV ══════ -->
+<div class="q-card" id="card-20">
+  <div class="q-header">
+    <div class="q-num">20</div>
+    <div>
+      <span class="q-type-badge">Opción múltiple</span>
+      <p class="q-text">De las siguientes opciones, ¿cuál <strong>NO</strong> corresponde a una categoría de clasificación de los estados en una cadena de Markov?</p>
+    </div>
+  </div>
+  <div class="options" data-correct="A">
+    <div class="opt" onclick="choose(this,20)"><span class="opt-letter">A</span>Definitivo</div>
+    <div class="opt" onclick="choose(this,20)"><span class="opt-letter">B</span>Absorbente</div>
+    <div class="opt" onclick="choose(this,20)"><span class="opt-letter">C</span>Transitorio</div>
+    <div class="opt" onclick="choose(this,20)"><span class="opt-letter">D</span>Recurrente</div>
+  </div>
+  <div class="feedback" id="fb-20"></div>
+</div>
+
+<!-- ══════ Q21 – SIMPLEX GRÁFICO 1 ══════ -->
+<div class="q-card" id="card-21">
+  <div class="q-header">
+    <div class="q-num">21</div>
+    <div>
+      <span class="q-type-badge graph">Gráfico · Simplex</span>
+      <p class="q-text">
+        <strong>Max Z = 5x₁ + 4x₂</strong><br>
+        Sujeto a: &nbsp;6x₁ + 4x₂ ≤ 24 &nbsp;|&nbsp; x₁ + 2x₂ ≤ 6 &nbsp;|&nbsp; x₁, x₂ ≥ 0<br><br>
+        La gráfica muestra la región factible con sus cuatro vértices etiquetados y los valores de Z en cada esquina. El Simplex inicia en <strong>O</strong>. ¿Cuál es la secuencia correcta de vértices que recorre el método hasta alcanzar la solución óptima?
+      </p>
+    </div>
+  </div>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a21" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#e8a020"/></marker></defs>
+      <rect width="320" height="220" fill="#1a2035" rx="6"/>
+      <!-- Grid -->
+      <g stroke="#252f4a" stroke-width="0.5">
+        <line x1="50" y1="195" x2="50" y2="8"/><line x1="88" y1="195" x2="88" y2="8"/><line x1="126" y1="195" x2="126" y2="8"/><line x1="164" y1="195" x2="164" y2="8"/><line x1="202" y1="195" x2="202" y2="8"/>
+        <line x1="50" y1="195" x2="290" y2="195"/><line x1="50" y1="157" x2="290" y2="157"/><line x1="50" y1="119" x2="290" y2="119"/><line x1="50" y1="81" x2="290" y2="81"/>
+      </g>
+      <!-- Feasible region -->
+      <polygon points="50,195 202,195 164,143 50,105" fill="#3a6090" fill-opacity="0.22" stroke="#3a6090" stroke-opacity="0.4" stroke-width="0.5"/>
+      <!-- Constraint lines (dashed) -->
+      <line x1="68" y1="10" x2="202" y2="195" stroke="#5a8ab0" stroke-width="1.4" stroke-dasharray="5,3"/>
+      <line x1="50" y1="105" x2="274" y2="195" stroke="#5a8ab0" stroke-width="1.4" stroke-dasharray="5,3"/>
+      <!-- Axes -->
+      <line x1="50" y1="8" x2="50" y2="200" stroke="#7080a0" stroke-width="1.5"/>
+      <line x1="44" y1="195" x2="295" y2="195" stroke="#7080a0" stroke-width="1.5"/>
+      <polygon points="50,6 46,14 54,14" fill="#7080a0"/>
+      <polygon points="297,195 289,191 289,199" fill="#7080a0"/>
+      <!-- Tick labels -->
+      <text x="38" y="199" fill="#6070a0" font-size="10" text-anchor="middle">0</text>
+      <text x="202" y="208" fill="#6070a0" font-size="10" text-anchor="middle">4</text>
+      <text x="126" y="208" fill="#6070a0" font-size="10" text-anchor="middle">2</text>
+      <text x="38" y="108" fill="#6070a0" font-size="10" text-anchor="end">3</text>
+      <text x="38" y="146" fill="#6070a0" font-size="10" text-anchor="end">2</text>
+      <text x="38" y="184" fill="#6070a0" font-size="10" text-anchor="end">1</text>
+      <!-- Axis labels -->
+      <text x="295" y="210" fill="#8891aa" font-size="12" font-style="italic">x₁</text>
+      <text x="32" y="10" fill="#8891aa" font-size="12" font-style="italic">x₂</text>
+      <!-- Simplex path: O→A→B -->
+      <line x1="50" y1="195" x2="193" y2="195" stroke="#e8a020" stroke-width="2.5" marker-end="url(#a21)"/>
+      <line x1="202" y1="195" x2="168" y2="149" stroke="#e8a020" stroke-width="2.5" marker-end="url(#a21)"/>
+      <!-- Corner points -->
+      <circle cx="50" cy="195" r="5" fill="#e8a020" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="202" cy="195" r="5" fill="#e8a020" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="164" cy="143" r="6" fill="#50e0a0" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="50" cy="105" r="5" fill="#5070a0" stroke="#1a2035" stroke-width="1.5"/>
+      <!-- Labels -->
+      <text x="36" y="213" fill="#dde2f0" font-size="11" font-weight="bold">O</text>
+      <text x="196" y="213" fill="#dde2f0" font-size="11" font-weight="bold">A</text>
+      <text x="168" y="140" fill="#50e0a0" font-size="11" font-weight="bold">B★</text>
+      <text x="55" y="103" fill="#9ab0d0" font-size="11" font-weight="bold">C</text>
+      <!-- Z values -->
+      <text x="36" y="185" fill="#8891aa" font-size="9">Z=0</text>
+      <text x="183" y="185" fill="#8891aa" font-size="9">Z=20</text>
+      <text x="170" y="155" fill="#50e0a0" font-size="9" font-weight="bold">Z=21✓</text>
+      <text x="55" y="118" fill="#8891aa" font-size="9">Z=12</text>
+    </svg>
+  </div>
+  <div class="options" data-correct="A">
+    <div class="opt" onclick="choose(this,21)"><span class="opt-letter">A</span>O → A → B &nbsp;(x₁ entra 1ª iteración; x₂ entra 2ª; óptimo Z = 21 en B)</div>
+    <div class="opt" onclick="choose(this,21)"><span class="opt-letter">B</span>O → C → B &nbsp;(x₂ entra 1ª iteración; x₁ entra 2ª; óptimo Z = 21 en B)</div>
+    <div class="opt" onclick="choose(this,21)"><span class="opt-letter">C</span>O → B directo (el Simplex llega al óptimo en una sola iteración)</div>
+    <div class="opt" onclick="choose(this,21)"><span class="opt-letter">D</span>O → A → C &nbsp;(óptimo incorrecto Z = 12 en C)</div>
+  </div>
+  <div class="feedback" id="fb-21"></div>
+</div>
+
+<!-- ══════ Q22 – SIMPLEX GRÁFICO 2 ══════ -->
+<div class="q-card" id="card-22">
+  <div class="q-header">
+    <div class="q-num">22</div>
+    <div>
+      <span class="q-type-badge graph">Gráfico · Simplex</span>
+      <p class="q-text">
+        <strong>Max Z = 2x₁ + 3x₂</strong><br>
+        Sujeto a: &nbsp;x₁ + x₂ ≤ 4 &nbsp;|&nbsp; x₁ + 3x₂ ≤ 6 &nbsp;|&nbsp; x₁, x₂ ≥ 0<br><br>
+        El Simplex inicia en <strong>O(0,0)</strong>. Tras aplicar la regla de la variable de entrada (coeficiente más negativo en el renglón Z) y la regla de la razón mínima, ¿en qué vértice se encuentra la solución al término de la <strong>primera iteración</strong>?
+      </p>
+    </div>
+  </div>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a22" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#e8a020"/></marker></defs>
+      <rect width="320" height="220" fill="#1a2035" rx="6"/>
+      <g stroke="#252f4a" stroke-width="0.5">
+        <line x1="50" y1="195" x2="50" y2="8"/><line x1="90" y1="195" x2="90" y2="8"/><line x1="130" y1="195" x2="130" y2="8"/><line x1="170" y1="195" x2="170" y2="8"/><line x1="210" y1="195" x2="210" y2="8"/>
+        <line x1="50" y1="195" x2="290" y2="195"/><line x1="50" y1="155" x2="290" y2="155"/><line x1="50" y1="115" x2="290" y2="115"/><line x1="50" y1="75" x2="290" y2="75"/>
+      </g>
+      <!-- Feasible region -->
+      <polygon points="50,195 210,195 170,155 50,115" fill="#3a6090" fill-opacity="0.22" stroke="#3a6090" stroke-opacity="0.4" stroke-width="0.5"/>
+      <!-- Constraint lines -->
+      <line x1="50" y1="35" x2="210" y2="195" stroke="#5a8ab0" stroke-width="1.4" stroke-dasharray="5,3"/>
+      <line x1="50" y1="115" x2="290" y2="195" stroke="#5a8ab0" stroke-width="1.4" stroke-dasharray="5,3"/>
+      <!-- Axes -->
+      <line x1="50" y1="8" x2="50" y2="200" stroke="#7080a0" stroke-width="1.5"/>
+      <line x1="44" y1="195" x2="295" y2="195" stroke="#7080a0" stroke-width="1.5"/>
+      <polygon points="50,6 46,14 54,14" fill="#7080a0"/>
+      <polygon points="297,195 289,191 289,199" fill="#7080a0"/>
+      <text x="38" y="199" fill="#6070a0" font-size="10" text-anchor="middle">0</text>
+      <text x="210" y="208" fill="#6070a0" font-size="10" text-anchor="middle">4</text>
+      <text x="130" y="208" fill="#6070a0" font-size="10" text-anchor="middle">2</text>
+      <text x="38" y="118" fill="#6070a0" font-size="10" text-anchor="end">2</text>
+      <text x="38" y="158" fill="#6070a0" font-size="10" text-anchor="end">1</text>
+      <text x="295" y="210" fill="#8891aa" font-size="12" font-style="italic">x₁</text>
+      <text x="32" y="10" fill="#8891aa" font-size="12" font-style="italic">x₂</text>
+      <!-- Simplex path: O→C→B -->
+      <line x1="50" y1="195" x2="50" y2="121" stroke="#e8a020" stroke-width="2.5" marker-end="url(#a22)"/>
+      <line x1="50" y1="115" x2="164" y2="158" stroke="#e8a020" stroke-width="2.5" marker-end="url(#a22)"/>
+      <!-- Corner points -->
+      <circle cx="50" cy="195" r="5" fill="#e8a020" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="210" cy="195" r="5" fill="#5070a0" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="170" cy="155" r="6" fill="#50e0a0" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="50" cy="115" r="5" fill="#e8a020" stroke="#1a2035" stroke-width="1.5"/>
+      <text x="36" y="213" fill="#dde2f0" font-size="11" font-weight="bold">O</text>
+      <text x="213" y="213" fill="#9ab0d0" font-size="11" font-weight="bold">A</text>
+      <text x="174" y="152" fill="#50e0a0" font-size="11" font-weight="bold">B★</text>
+      <text x="55" y="113" fill="#dde2f0" font-size="11" font-weight="bold">C</text>
+      <text x="36" y="185" fill="#8891aa" font-size="9">Z=0</text>
+      <text x="190" y="185" fill="#8891aa" font-size="9">Z=8</text>
+      <text x="174" y="167" fill="#50e0a0" font-size="9" font-weight="bold">Z=9✓</text>
+      <text x="55" y="127" fill="#8891aa" font-size="9">Z=6</text>
+    </svg>
+  </div>
+  <div class="options" data-correct="C">
+    <div class="opt" onclick="choose(this,22)"><span class="opt-letter">A</span>Vértice A (4, 0) — Z = 8</div>
+    <div class="opt" onclick="choose(this,22)"><span class="opt-letter">B</span>Vértice B (3, 1) — Z = 9 &nbsp;(solución óptima)</div>
+    <div class="opt" onclick="choose(this,22)"><span class="opt-letter">C</span>Vértice C (0, 2) — Z = 6</div>
+    <div class="opt" onclick="choose(this,22)"><span class="opt-letter">D</span>Permanece en O (0, 0) — Z = 0</div>
+  </div>
+  <div class="feedback" id="fb-22"></div>
+</div>
+
+<!-- ══════ Q23 – SIMPLEX GRÁFICO 3 ══════ -->
+<div class="q-card" id="card-23">
+  <div class="q-header">
+    <div class="q-num">23</div>
+    <div>
+      <span class="q-type-badge graph">Gráfico · Simplex</span>
+      <p class="q-text">
+        <strong>Max Z = 4x₁ + 3x₂</strong><br>
+        Sujeto a: &nbsp;2x₁ + x₂ ≤ 10 &nbsp;|&nbsp; x₁ + 3x₂ ≤ 12 &nbsp;|&nbsp; x₁, x₂ ≥ 0<br><br>
+        La región factible tiene vértices O, A, B y C. El Simplex sigue la trayectoria <strong>O → A → B</strong>. ¿Cuál es el valor óptimo de Z y en qué vértice se alcanza?
+      </p>
+    </div>
+  </div>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a23" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#e8a020"/></marker></defs>
+      <rect width="320" height="220" fill="#1a2035" rx="6"/>
+      <g stroke="#252f4a" stroke-width="0.5">
+        <line x1="50" y1="195" x2="50" y2="8"/><line x1="82" y1="195" x2="82" y2="8"/><line x1="114" y1="195" x2="114" y2="8"/><line x1="146" y1="195" x2="146" y2="8"/><line x1="178" y1="195" x2="178" y2="8"/><line x1="210" y1="195" x2="210" y2="8"/>
+        <line x1="50" y1="195" x2="290" y2="195"/><line x1="50" y1="163" x2="290" y2="163"/><line x1="50" y1="131" x2="290" y2="131"/><line x1="50" y1="99" x2="290" y2="99"/><line x1="50" y1="67" x2="290" y2="67"/>
+      </g>
+      <!-- Feasible region -->
+      <polygon points="50,195 210,195 165,106 50,67" fill="#3a6090" fill-opacity="0.22" stroke="#3a6090" stroke-opacity="0.4" stroke-width="0.5"/>
+      <!-- Constraint lines -->
+      <line x1="118" y1="10" x2="210" y2="195" stroke="#5a8ab0" stroke-width="1.4" stroke-dasharray="5,3"/>
+      <line x1="50" y1="67" x2="295" y2="149" stroke="#5a8ab0" stroke-width="1.4" stroke-dasharray="5,3"/>
+      <!-- Axes -->
+      <line x1="50" y1="8" x2="50" y2="200" stroke="#7080a0" stroke-width="1.5"/>
+      <line x1="44" y1="195" x2="295" y2="195" stroke="#7080a0" stroke-width="1.5"/>
+      <polygon points="50,6 46,14 54,14" fill="#7080a0"/>
+      <polygon points="297,195 289,191 289,199" fill="#7080a0"/>
+      <text x="38" y="199" fill="#6070a0" font-size="10" text-anchor="middle">0</text>
+      <text x="210" y="208" fill="#6070a0" font-size="10" text-anchor="middle">5</text>
+      <text x="130" y="208" fill="#6070a0" font-size="10" text-anchor="middle">2.5</text>
+      <text x="38" y="100" fill="#6070a0" font-size="10" text-anchor="end">3</text>
+      <text x="38" y="132" fill="#6070a0" font-size="10" text-anchor="end">2</text>
+      <text x="38" y="164" fill="#6070a0" font-size="10" text-anchor="end">1</text>
+      <text x="295" y="210" fill="#8891aa" font-size="12" font-style="italic">x₁</text>
+      <text x="32" y="10" fill="#8891aa" font-size="12" font-style="italic">x₂</text>
+      <!-- Simplex path: O→A→B -->
+      <line x1="50" y1="195" x2="202" y2="195" stroke="#e8a020" stroke-width="2.5" marker-end="url(#a23)"/>
+      <line x1="210" y1="195" x2="169" y2="112" stroke="#e8a020" stroke-width="2.5" marker-end="url(#a23)"/>
+      <!-- Corner points -->
+      <circle cx="50" cy="195" r="5" fill="#e8a020" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="210" cy="195" r="5" fill="#e8a020" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="165" cy="106" r="6" fill="#50e0a0" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="50" cy="67" r="5" fill="#5070a0" stroke="#1a2035" stroke-width="1.5"/>
+      <text x="36" y="213" fill="#dde2f0" font-size="11" font-weight="bold">O</text>
+      <text x="212" y="213" fill="#dde2f0" font-size="11" font-weight="bold">A</text>
+      <text x="169" y="103" fill="#50e0a0" font-size="11" font-weight="bold">B★</text>
+      <text x="55" y="65" fill="#9ab0d0" font-size="11" font-weight="bold">C</text>
+      <text x="36" y="185" fill="#8891aa" font-size="9">Z=0</text>
+      <text x="188" y="185" fill="#8891aa" font-size="9">Z=20</text>
+      <text x="170" y="118" fill="#50e0a0" font-size="9" font-weight="bold">Z=22.8✓</text>
+      <text x="55" y="80" fill="#8891aa" font-size="9">Z=12</text>
+    </svg>
+  </div>
+  <div class="options" data-correct="B">
+    <div class="opt" onclick="choose(this,23)"><span class="opt-letter">A</span>Z óptimo = 20, alcanzado en A (5, 0)</div>
+    <div class="opt" onclick="choose(this,23)"><span class="opt-letter">B</span>Z óptimo = 22.8, alcanzado en B (3.6, 2.8)</div>
+    <div class="opt" onclick="choose(this,23)"><span class="opt-letter">C</span>Z óptimo = 12, alcanzado en C (0, 4)</div>
+    <div class="opt" onclick="choose(this,23)"><span class="opt-letter">D</span>Z óptimo = 25, alcanzado en B (3.6, 2.8)</div>
+  </div>
+  <div class="feedback" id="fb-23"></div>
+</div>
+
+<!-- ══════ Q24 – SIMPLEX GRÁFICO 4 (3 restricciones) ══════ -->
+<div class="q-card" id="card-24">
+  <div class="q-header">
+    <div class="q-num">24</div>
+    <div>
+      <span class="q-type-badge graph">Gráfico · Simplex</span>
+      <p class="q-text">
+        <strong>Max Z = 3x₁ + 5x₂</strong><br>
+        Sujeto a: &nbsp;x₁ ≤ 4 &nbsp;|&nbsp; x₂ ≤ 6 &nbsp;|&nbsp; 3x₁ + 2x₂ ≤ 18 &nbsp;|&nbsp; x₁, x₂ ≥ 0<br><br>
+        La región factible tiene cinco vértices (O, A, B, C, D). ¿Cuál es la trayectoria correcta del método Simplex desde el origen hasta la solución óptima?
+      </p>
+    </div>
+  </div>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 320 230" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a24" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#e8a020"/></marker></defs>
+      <rect width="320" height="230" fill="#1a2035" rx="6"/>
+      <g stroke="#252f4a" stroke-width="0.5">
+        <line x1="50" y1="210" x2="50" y2="8"/><line x1="78" y1="210" x2="78" y2="8"/><line x1="106" y1="210" x2="106" y2="8"/><line x1="134" y1="210" x2="134" y2="8"/><line x1="162" y1="210" x2="162" y2="8"/>
+        <line x1="50" y1="210" x2="280" y2="210"/><line x1="50" y1="182" x2="280" y2="182"/><line x1="50" y1="154" x2="280" y2="154"/><line x1="50" y1="126" x2="280" y2="126"/><line x1="50" y1="98" x2="280" y2="98"/><line x1="50" y1="42" x2="280" y2="42"/>
+      </g>
+      <!-- Feasible region: O(50,210) A(162,210) B(162,126) C(106,42) D(50,42) -->
+      <polygon points="50,210 162,210 162,126 106,42 50,42" fill="#3a6090" fill-opacity="0.22" stroke="#3a6090" stroke-opacity="0.4" stroke-width="0.5"/>
+      <!-- Constraint lines -->
+      <line x1="162" y1="8" x2="162" y2="210" stroke="#5a8ab0" stroke-width="1.4" stroke-dasharray="5,3"/>
+      <line x1="50" y1="42" x2="265" y2="42" stroke="#5a8ab0" stroke-width="1.4" stroke-dasharray="5,3"/>
+      <line x1="210" y1="210" x2="78" y2="10" stroke="#5a8ab0" stroke-width="1.4" stroke-dasharray="5,3"/>
+      <!-- Axes -->
+      <line x1="50" y1="8" x2="50" y2="215" stroke="#7080a0" stroke-width="1.5"/>
+      <line x1="44" y1="210" x2="280" y2="210" stroke="#7080a0" stroke-width="1.5"/>
+      <polygon points="50,6 46,14 54,14" fill="#7080a0"/>
+      <polygon points="282,210 274,206 274,214" fill="#7080a0"/>
+      <text x="38" y="214" fill="#6070a0" font-size="10" text-anchor="middle">0</text>
+      <text x="162" y="222" fill="#6070a0" font-size="10" text-anchor="middle">4</text>
+      <text x="106" y="222" fill="#6070a0" font-size="10" text-anchor="middle">2</text>
+      <text x="38" y="45" fill="#6070a0" font-size="10" text-anchor="end">6</text>
+      <text x="38" y="101" fill="#6070a0" font-size="10" text-anchor="end">4</text>
+      <text x="38" y="129" fill="#6070a0" font-size="10" text-anchor="end">3</text>
+      <text x="280" y="222" fill="#8891aa" font-size="12" font-style="italic">x₁</text>
+      <text x="32" y="10" fill="#8891aa" font-size="12" font-style="italic">x₂</text>
+      <!-- Simplex path: O→D→C -->
+      <line x1="50" y1="210" x2="50" y2="49" stroke="#e8a020" stroke-width="2.5" marker-end="url(#a24)"/>
+      <line x1="50" y1="42" x2="99" y2="42" stroke="#e8a020" stroke-width="2.5" marker-end="url(#a24)"/>
+      <!-- Corner points -->
+      <circle cx="50" cy="210" r="5" fill="#e8a020" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="162" cy="210" r="5" fill="#5070a0" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="162" cy="126" r="5" fill="#5070a0" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="106" cy="42" r="6" fill="#50e0a0" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="50" cy="42" r="5" fill="#e8a020" stroke="#1a2035" stroke-width="1.5"/>
+      <text x="36" y="226" fill="#dde2f0" font-size="11" font-weight="bold">O</text>
+      <text x="164" y="226" fill="#9ab0d0" font-size="11" font-weight="bold">A</text>
+      <text x="166" y="124" fill="#9ab0d0" font-size="11" font-weight="bold">B</text>
+      <text x="110" y="39" fill="#50e0a0" font-size="11" font-weight="bold">C★</text>
+      <text x="32" y="39" fill="#dde2f0" font-size="11" font-weight="bold">D</text>
+      <!-- Z values -->
+      <text x="55" y="200" fill="#8891aa" font-size="9">Z=0</text>
+      <text x="165" y="200" fill="#8891aa" font-size="9">Z=12</text>
+      <text x="165" y="122" fill="#8891aa" font-size="9">Z=27</text>
+      <text x="110" y="54" fill="#50e0a0" font-size="9" font-weight="bold">Z=36✓</text>
+      <text x="26" y="54" fill="#8891aa" font-size="9">Z=30</text>
+    </svg>
+  </div>
+  <div class="options" data-correct="B">
+    <div class="opt" onclick="choose(this,24)"><span class="opt-letter">A</span>O → A → B → C &nbsp;(3 iteraciones; x₁ entra primero)</div>
+    <div class="opt" onclick="choose(this,24)"><span class="opt-letter">B</span>O → D → C &nbsp;(2 iteraciones; x₂ entra 1ª, luego x₁ entra 2ª; óptimo Z = 36)</div>
+    <div class="opt" onclick="choose(this,24)"><span class="opt-letter">C</span>O → C directo (el Simplex alcanza C en una sola iteración)</div>
+    <div class="opt" onclick="choose(this,24)"><span class="opt-letter">D</span>O → A → C &nbsp;(2 iteraciones; óptimo Z = 36)</div>
+  </div>
+  <div class="feedback" id="fb-24"></div>
+</div>
+
+<!-- ══════ Q25 – SIMPLEX GRÁFICO 5 (1 iteración) ══════ -->
+<div class="q-card" id="card-25">
+  <div class="q-header">
+    <div class="q-num">25</div>
+    <div>
+      <span class="q-type-badge graph">Gráfico · Simplex</span>
+      <p class="q-text">
+        <strong>Max Z = x₁ + 2x₂</strong><br>
+        Sujeto a: &nbsp;x₁ + x₂ ≤ 5 &nbsp;|&nbsp; 2x₁ + x₂ ≤ 8 &nbsp;|&nbsp; x₁, x₂ ≥ 0<br><br>
+        Aplica el criterio de optimalidad del Simplex. ¿Cuántas iteraciones son necesarias para alcanzar la solución óptima, y cuáles son los valores de x₁, x₂ y Z?
+      </p>
+    </div>
+  </div>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 320 230" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a25" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#e8a020"/></marker></defs>
+      <rect width="320" height="230" fill="#1a2035" rx="6"/>
+      <g stroke="#252f4a" stroke-width="0.5">
+        <line x1="50" y1="210" x2="50" y2="8"/><line x1="86" y1="210" x2="86" y2="8"/><line x1="122" y1="210" x2="122" y2="8"/><line x1="158" y1="210" x2="158" y2="8"/><line x1="194" y1="210" x2="194" y2="8"/>
+        <line x1="50" y1="210" x2="290" y2="210"/><line x1="50" y1="174" x2="290" y2="174"/><line x1="50" y1="138" x2="290" y2="138"/><line x1="50" y1="102" x2="290" y2="102"/><line x1="50" y1="30" x2="290" y2="30"/>
+      </g>
+      <!-- Feasible region: O(50,210) A(194,210) B(158,138) C(50,30) -->
+      <polygon points="50,210 194,210 158,138 50,30" fill="#3a6090" fill-opacity="0.22" stroke="#3a6090" stroke-opacity="0.4" stroke-width="0.5"/>
+      <!-- Constraint lines -->
+      <line x1="50" y1="30" x2="230" y2="210" stroke="#5a8ab0" stroke-width="1.4" stroke-dasharray="5,3"/>
+      <line x1="86" y1="10" x2="194" y2="210" stroke="#5a8ab0" stroke-width="1.4" stroke-dasharray="5,3"/>
+      <!-- Axes -->
+      <line x1="50" y1="8" x2="50" y2="215" stroke="#7080a0" stroke-width="1.5"/>
+      <line x1="44" y1="210" x2="290" y2="210" stroke="#7080a0" stroke-width="1.5"/>
+      <polygon points="50,6 46,14 54,14" fill="#7080a0"/>
+      <polygon points="292,210 284,206 284,214" fill="#7080a0"/>
+      <text x="38" y="214" fill="#6070a0" font-size="10" text-anchor="middle">0</text>
+      <text x="194" y="222" fill="#6070a0" font-size="10" text-anchor="middle">4</text>
+      <text x="122" y="222" fill="#6070a0" font-size="10" text-anchor="middle">2</text>
+      <text x="38" y="33" fill="#6070a0" font-size="10" text-anchor="end">5</text>
+      <text x="38" y="105" fill="#6070a0" font-size="10" text-anchor="end">3</text>
+      <text x="38" y="141" fill="#6070a0" font-size="10" text-anchor="end">2</text>
+      <text x="38" y="177" fill="#6070a0" font-size="10" text-anchor="end">1</text>
+      <text x="290" y="222" fill="#8891aa" font-size="12" font-style="italic">x₁</text>
+      <text x="32" y="10" fill="#8891aa" font-size="12" font-style="italic">x₂</text>
+      <!-- Simplex path: O→C (1 iteration, along x₂ axis) -->
+      <line x1="53" y1="210" x2="53" y2="37" stroke="#e8a020" stroke-width="2.5" marker-end="url(#a25)"/>
+      <!-- Corner points -->
+      <circle cx="50" cy="210" r="5" fill="#e8a020" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="194" cy="210" r="5" fill="#5070a0" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="158" cy="138" r="5" fill="#5070a0" stroke="#1a2035" stroke-width="1.5"/>
+      <circle cx="50" cy="30" r="6" fill="#50e0a0" stroke="#1a2035" stroke-width="1.5"/>
+      <text x="36" y="226" fill="#dde2f0" font-size="11" font-weight="bold">O</text>
+      <text x="197" y="226" fill="#9ab0d0" font-size="11" font-weight="bold">A</text>
+      <text x="162" y="136" fill="#9ab0d0" font-size="11" font-weight="bold">B</text>
+      <text x="56" y="28" fill="#50e0a0" font-size="11" font-weight="bold">C★</text>
+      <!-- Z values -->
+      <text x="55" y="200" fill="#8891aa" font-size="9">Z=0</text>
+      <text x="170" y="200" fill="#8891aa" font-size="9">Z=4</text>
+      <text x="162" y="150" fill="#8891aa" font-size="9">Z=7</text>
+      <text x="56" y="44" fill="#50e0a0" font-size="9" font-weight="bold">Z=10✓</text>
+      <!-- Coeff hint -->
+      <text x="155" y="15" fill="#708090" font-size="9">Renglón z: −x₁ − 2x₂ = 0  →  entra x₂</text>
+    </svg>
+  </div>
+  <div class="options" data-correct="B">
+    <div class="opt" onclick="choose(this,25)"><span class="opt-letter">A</span>2 iteraciones: x₁ = 3, x₂ = 2, Z = 7 en B</div>
+    <div class="opt" onclick="choose(this,25)"><span class="opt-letter">B</span>1 iteración: x₁ = 0, x₂ = 5, Z = 10 en C &nbsp;(todos los coeficientes del renglón Z ≥ 0 tras la primera iteración)</div>
+    <div class="opt" onclick="choose(this,25)"><span class="opt-letter">C</span>3 iteraciones: x₁ = 0, x₂ = 5, Z = 10 en C</div>
+    <div class="opt" onclick="choose(this,25)"><span class="opt-letter">D</span>2 iteraciones: x₁ = 0, x₂ = 5, Z = 10 en C</div>
+  </div>
+  <div class="feedback" id="fb-25"></div>
+</div>
+
+<!-- ══════ RESULTS PANEL ══════ -->
+<div id="results-panel">
+  <h2>Resultados del Examen</h2>
+  <div class="result-score" id="result-score">—</div>
+  <p id="result-text"></p>
+  <button id="show-key-btn" onclick="toggleKey()">Mostrar clave de respuestas</button>
+</div>
+
+<!-- ══════ ANSWER KEY ══════ -->
+<div id="answer-key">
+  <h3>🗝 Clave de Respuestas</h3>
+  <div class="key-grid">
+    <div class="key-item open-key"><div class="key-q">Pregunta 1</div><div class="key-a">Desarrollo — Método gráfico</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 2</div><div class="key-a">B — Método Simplex</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 3</div><div class="key-a">C — Tiempo medio del primer paso</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 4</div><div class="key-a">A — Un solo servidor</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 5</div><div class="key-a">D — Equilibrio costo servicio/espera</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 6</div><div class="key-a">B — Modelo de un solo periodo</div></div>
+    <div class="key-item open-key"><div class="key-q">Pregunta 7</div><div class="key-a">Desarrollo — Producto T × x</div></div>
+    <div class="key-item open-key"><div class="key-q">Pregunta 8</div><div class="key-a">Desarrollo — Trayectoria Simplex</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 9</div><div class="key-a">A — x₁ = sillas, x₂ = mesas</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 10</div><div class="key-a">C — Superávit</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 11</div><div class="key-a">B — Óptimos alternativos</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 12</div><div class="key-a">A — Requerimientos y costos</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 13</div><div class="key-a">D — Modelo de asignación</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 14</div><div class="key-a">C — Variables no negativas</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 15</div><div class="key-a">B — Objetivos</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 16</div><div class="key-a">D — Demanda fija en destino</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 17</div><div class="key-a">C — Holgura y superávit</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 18</div><div class="key-a">B — Condición de optimalidad</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 19</div><div class="key-a">D — Análisis de sensibilidad gráfica</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 20</div><div class="key-a">A — "Definitivo" (no existe)</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 21</div><div class="key-a">A — Trayectoria O → A → B, Z=21</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 22</div><div class="key-a">C — Vértice C(0,2) tras 1ª iteración</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 23</div><div class="key-a">B — Z=22.8 en B(3.6, 2.8)</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 24</div><div class="key-a">B — Trayectoria O → D → C, Z=36</div></div>
+    <div class="key-item"><div class="key-q">Pregunta 25</div><div class="key-a">B — 1 iteración, Z=10 en C(0,5)</div></div>
+  </div>
+</div>
+
+</main>
+
+<!-- ══════ STICKY FOOTER ══════ -->
+<div class="progress-section">
+  <div class="progress-label" id="prog-label">0 / 22 respondidas</div>
+  <div class="progress-bar-wrap"><div id="progress-fill"></div></div>
+  <button id="submit-btn" onclick="submitExam()" disabled>Entregar examen</button>
+</div>
+
+<script>
+  const TOTAL_MC = 22;
+  const OPEN_QS  = [1, 7, 8];
+  let answered   = {};
+
+  function choose(el, qNum) {
+    const opts = el.parentElement;
+    if (opts.classList.contains('locked')) return;
+
+    opts.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    answered[qNum] = el.querySelector('.opt-letter').textContent.trim();
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const count  = Object.keys(answered).length;
+    const pct    = Math.round((count / TOTAL_MC) * 100);
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('prog-label').textContent = count + ' / ' + TOTAL_MC + ' respondidas';
+    document.getElementById('submit-btn').disabled = (count < TOTAL_MC);
+  }
+
+  function submitExam() {
+    let correct = 0;
+    const mcQs = [];
+    document.querySelectorAll('.options').forEach(opts => {
+      const qCard  = opts.closest('.q-card');
+      const qNum   = parseInt(qCard.id.replace('card-',''));
+      const correct_letter = opts.dataset.correct;
+      mcQs.push(qNum);
+
+      opts.classList.add('locked');
+      const userLetter = answered[qNum];
+      const fb = document.getElementById('fb-' + qNum);
+
+      opts.querySelectorAll('.opt').forEach(o => {
+        o.classList.add('disabled');
+        const letter = o.querySelector('.opt-letter').textContent.trim();
+        if (letter === correct_letter) {
+          o.classList.add('correct-ans');
+        } else if (letter === userLetter && userLetter !== correct_letter) {
+          o.classList.add('wrong-ans');
+        }
+      });
+
+      if (userLetter === correct_letter) {
+        correct++;
+        qCard.classList.add('answered-correct');
+        fb.className = 'feedback correct';
+        fb.textContent = '✓ Correcto';
+      } else {
+        qCard.classList.add('answered-wrong');
+        fb.className = 'feedback wrong';
+        fb.textContent = '✗ Incorrecto — la respuesta es ' + correct_letter;
+      }
+    });
+
+    // Show results
+    const pct = Math.round((correct / TOTAL_MC) * 100);
+    document.getElementById('result-score').textContent = correct + ' / ' + TOTAL_MC;
+    document.getElementById('result-text').textContent =
+      pct >= 70
+        ? `¡Aprobado! Obtuviste ${pct}% en los reactivos de opción múltiple.`
+        : `Resultado: ${pct}%. Revisa los temas marcados en rojo para reforzarlos.`;
+
+    const rp = document.getElementById('results-panel');
+    rp.style.display = 'block';
+    rp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    document.getElementById('submit-btn').disabled = true;
+    document.getElementById('submit-btn').textContent = 'Examen entregado';
+  }
+
+  function toggleKey() {
+    const k = document.getElementById('answer-key');
+    const btn = document.getElementById('show-key-btn');
+    if (k.style.display === 'block') {
+      k.style.display = 'none';
+      btn.textContent = 'Mostrar clave de respuestas';
+    } else {
+      k.style.display = 'block';
+      btn.textContent = 'Ocultar clave de respuestas';
+      k.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+</script>
+</body>
+</html>
